@@ -1,0 +1,2207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory-Augmented Chatbot | Public Demo</title>
+
+<style>
+:root {
+    --bg: #0a0a14;
+    --surface: #111120;
+    --surface2: #1a1a2e;
+    --surface3: #20203a;
+    --border: #292942;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --green: #34d399;
+    --blue: #60a5fa;
+    --amber: #fbbf24;
+}
+
+[data-theme="light"] {
+    --bg: #f4f5fa;
+    --surface: #ffffff;
+    --surface2: #f0f1f7;
+    --surface3: #e6e8f2;
+    --border: #d8dce8;
+    --accent: #6254e7;
+    --accent2: #6d28d9;
+    --text: #1e293b;
+    --muted: #64748b;
+    --green: #047857;
+    --blue: #2563eb;
+    --amber: #92400e;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent2);
+    outline-offset: 3px;
+}
+
+a {
+    color: var(--accent2);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HEADER */
+
+header {
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    flex: 1;
+    min-width: 0;
+}
+
+.brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.brand p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.demo-badge {
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 30px;
+    white-space: nowrap;
+}
+
+.header-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    color: var(--text);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.header-btn:hover {
+    border-color: var(--accent);
+}
+
+/* MAIN LAYOUT */
+
+#app {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+#sidebar {
+    width: 250px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+}
+
+#main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#right-panel {
+    width: 255px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+}
+
+.section {
+    padding: 18px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.primary-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.primary-btn:hover {
+    filter: brightness(1.12);
+}
+
+/* GUIDED DEMO BUTTONS */
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: left;
+    margin-bottom: 4px;
+}
+
+.nav-item:hover,
+.nav-item.selected {
+    background: var(--surface3);
+    border-color: var(--border);
+}
+
+.nav-icon {
+    font-size: 17px;
+}
+
+/* MEMORY */
+
+#memory-section {
+    margin-top: auto;
+}
+
+.memory-chip {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    margin-bottom: 7px;
+    background: var(--surface2);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    animation: appear .3s ease;
+}
+
+.muted-text {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.secondary-btn {
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 7px;
+    padding: 7px;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.secondary-btn:hover {
+    color: var(--accent2);
+    border-color: var(--accent);
+}
+
+/* GUIDANCE BUBBLES */
+
+.tip-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    box-shadow: 0 5px 25px rgba(108,99,255,.11);
+}
+
+.tip-bubble strong {
+    color: var(--accent2);
+}
+
+#guide-bar {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+/* CHAT */
+
+#chat {
+    flex: 1;
+    min-height: 0;
+    padding: 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 15px;
+    max-width: 760px;
+    width: 100%;
+    margin: auto;
+}
+
+.hero-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+    border-radius: 18px;
+}
+
+#empty-state h2 {
+    font-size: 25px;
+    line-height: 1.3;
+}
+
+#empty-state p {
+    max-width: 540px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.demo-notice {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 580px;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 660px;
+}
+
+.demo-card {
+    text-align: left;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    padding: 16px;
+    transition: transform .2s, border-color .2s;
+}
+
+.demo-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+}
+
+.demo-card.featured {
+    border-color: var(--accent);
+}
+
+.card-icon {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.demo-card strong {
+    font-size: 14px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.demo-card small {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.demo-card .example {
+    margin-top: 10px;
+    color: var(--accent2);
+    font-size: 11px;
+}
+
+/* MESSAGES */
+
+.message-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    animation: appear .3s ease;
+}
+
+.message-wrap.user {
+    align-items: flex-end;
+}
+
+.message-wrap.bot {
+    align-items: flex-start;
+}
+
+.message-label {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.message {
+    max-width: 92%;
+    padding: 14px 17px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message.user {
+    color: white;
+    background: #4f46e5;
+    border-bottom-right-radius: 4px;
+}
+
+.message.bot {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+}
+
+.sample-badge {
+    color: var(--amber);
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.message-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.action-btn {
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 11px;
+}
+
+.action-btn:hover {
+    color: var(--accent2);
+}
+
+/* SOURCES */
+
+.sources {
+    width: min(92%, 660px);
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.sources summary {
+    cursor: pointer;
+    color: var(--accent2);
+    font-weight: 600;
+}
+
+.source-card {
+    margin-top: 8px;
+    background: var(--surface2);
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.source-card strong {
+    display: block;
+    color: var(--accent2);
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.source-card p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* TYPING ANIMATION */
+
+.typing {
+    display: flex;
+    gap: 6px;
+    padding: 15px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.typing span {
+    width: 7px;
+    height: 7px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: bounce 1s infinite;
+}
+
+.typing span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.typing span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-6px); }
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* PIPELINE */
+
+.pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 5px;
+    font-size: 12px;
+    color: var(--muted);
+    border-radius: 7px;
+    margin-bottom: 4px;
+}
+
+.pipeline-step.active {
+    background: var(--surface3);
+    color: var(--accent2);
+}
+
+.pipeline-step.done {
+    color: var(--text);
+}
+
+.step-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    background: var(--surface3);
+    border-radius: 8px;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-content small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.step-status {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.pipeline-step.done .step-status {
+    color: var(--green);
+}
+
+.pipeline-step.active .step-status {
+    color: var(--accent2);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .3; }
+}
+
+/* EVALUATION */
+
+.metric-row {
+    margin-bottom: 13px;
+}
+
+.metric-label {
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.metric-value {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.metric-track {
+    height: 5px;
+    background: var(--surface3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.metric-fill {
+    height: 100%;
+    border-radius: 10px;
+}
+
+.metric-fill.blue {
+    background: var(--blue);
+}
+
+.metric-fill.green {
+    background: var(--green);
+}
+
+/* KNOWLEDGE GRAPH */
+
+.graph-triple {
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 11px;
+    text-align: center;
+    font-size: 12px;
+    margin-bottom: 8px;
+    animation: appear .3s ease;
+}
+
+.graph-subject {
+    color: var(--accent2);
+    font-weight: 600;
+}
+
+.graph-relation {
+    color: var(--muted);
+    padding: 5px 0;
+    font-size: 10px;
+}
+
+.graph-object {
+    color: var(--green);
+    font-weight: 600;
+}
+
+/* ARCHITECTURE DETAILS */
+
+.arch-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.arch-row span {
+    color: var(--muted);
+}
+
+.arch-row strong {
+    text-align: right;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* INPUT AREA */
+
+#footer {
+    padding: 12px 18px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+
+.input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+#input {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    font-size: 13px;
+    max-height: 120px;
+    outline: none;
+}
+
+#input:focus {
+    border-color: var(--accent);
+}
+
+#send-btn {
+    height: 44px;
+    width: 44px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.input-note {
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+    margin-top: 8px;
+}
+
+/* MOBILE */
+
+.mobile-tabs {
+    display: none;
+}
+
+@media (max-width: 1050px) {
+    #sidebar {
+        width: 210px;
+    }
+
+    #right-panel {
+        width: 220px;
+    }
+}
+
+@media (max-width: 800px) {
+    header {
+        padding: 10px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .brand h1 {
+        font-size: 14px;
+    }
+
+    .brand p {
+        font-size: 10px;
+    }
+
+    .mobile-tabs {
+        display: flex;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 7px;
+        gap: 6px;
+    }
+
+    .mobile-tabs button {
+        flex: 1;
+        padding: 8px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 7px;
+        font-size: 11px;
+    }
+
+    #sidebar, #right-panel, #main {
+        display: none;
+        width: 100%;
+    }
+
+    #app[data-view="chat"] #main {
+        display: flex;
+    }
+
+    #app[data-view="memory"] #sidebar {
+        display: flex;
+    }
+
+    #app[data-view="pipeline"] #right-panel {
+        display: block;
+    }
+
+    #chat {
+        padding: 14px;
+    }
+
+    #empty-state {
+        justify-content: flex-start;
+    }
+
+    #empty-state h2 {
+        font-size: 21px;
+    }
+
+    .message {
+        max-width: 96%;
+    }
+
+    .demo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <h1>🧠 Memory-Augmented Chatbot</h1>
+        <p>Hybrid RAG · Knowledge Graph · Persistent Memory</p>
+    </div>
+
+    <span class="demo-badge">● PUBLIC DEMO</span>
+
+    <a class="header-btn"
+       href="https://github.com/utkarshgoeslike/memory-augmented-Chatbot"
+       target="_blank"
+       rel="noopener noreferrer">GitHub ↗</a>
+
+    <button class="header-btn" id="theme-btn"
+            onclick="toggleTheme()">🌙</button>
+</header>
+
+<div class="mobile-tabs">
+    <button onclick="switchView('chat')">Chat</button>
+    <button onclick="switchView('memory')">Memory</button>
+    <button onclick="switchView('pipeline')">Pipeline</button>
+</div>
+
+<div id="app" data-view="chat">
+
+    <!-- LEFT SIDEBAR -->
+
+    <aside id="sidebar">
+
+        <div class="section">
+            <button class="primary-btn"
+                    onclick="newChat()">＋ New Chat</button>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">Guided demos</h3>
+
+            <button class="nav-item"
+                    onclick="runDemo('rag')">
+                <span class="nav-icon">🔎</span>
+                Semantic Retrieval
+            </button>
+
+            <button class="nav-item"
+                    onclick="runDemo('graph')">
+                <span class="nav-icon">🕸️</span>
+                Knowledge Graph
+            </button>
+
+            <button class="nav-item"
+                    onclick="runDemo('memory')">
+                <span class="nav-icon">🧠</span>
+                Persistent Memory
+            </button>
+
+            <button class="nav-item"
+                    onclick="runDemo('hybrid')">
+                <span class="nav-icon">⚡</span>
+                Full Hybrid RAG
+            </button>
+        </div>
+
+        <div class="section">
+            <div class="tip-bubble">
+                <strong>💡 Demo tip</strong><br>
+                Try Persistent Memory first, then run
+                Full Hybrid RAG to see how stored
+                context can be reused.
+            </div>
+        </div>
+
+        <div class="section" id="memory-section">
+            <h3 class="section-title">User Memory</h3>
+
+            <div id="memory-list"></div>
+
+            <button class="secondary-btn"
+                    onclick="clearMemory()">
+                Clear demo memory
+            </button>
+
+            <p class="muted-text" style="margin-top:10px">
+                Preset demo facts are stored locally in
+                your browser, not in Supabase.
+            </p>
+        </div>
+
+        <div class="section">
+            <div style="font-size:12px">
+                👤 Public Visitor
+            </div>
+            <p class="muted-text">No login required</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CHAT -->
+
+    <main id="main">
+
+        <div id="guide-bar">
+            <div class="tip-bubble" id="guide-tip">
+                <strong>Step 1:</strong>
+                Select one of the four guided examples below.
+            </div>
+        </div>
+
+        <div id="chat" aria-live="polite"></div>
+
+        <div id="footer">
+
+            <div class="input-row">
+                <textarea id="input"
+                          rows="1"
+                          maxlength="2000"
+                          aria-label="Your query"
+                          placeholder="Ask anything about AI or Machine Learning..."
+                          oninput="autoResize(this)"
+                          onkeydown="handleEnter(event)"></textarea>
+
+                <button id="send-btn"
+                        aria-label="Send query"
+                        onclick="sendQuery()">➤</button>
+            </div>
+
+            <div class="input-note">
+                Public demonstration · Live inference disabled ·
+                Queries are not sent to a server
+            </div>
+        </div>
+
+    </main>
+
+    <!-- RIGHT PANEL -->
+
+    <aside id="right-panel">
+
+        <div class="section">
+
+            <h3 class="section-title">Simulated pipeline</h3>
+
+            <div class="pipeline-step" id="step-memory">
+                <div class="step-icon">🧠</div>
+                <div class="step-content">
+                    Memory retrieval
+                    <small>Supabase</small>
+                </div>
+                <span class="step-status">○</span>
+            </div>
+
+            <div class="pipeline-step" id="step-rag">
+                <div class="step-icon">🔎</div>
+                <div class="step-content">
+                    Semantic retrieval
+                    <small>MiniLM + FAISS</small>
+                </div>
+                <span class="step-status">○</span>
+            </div>
+
+            <div class="pipeline-step" id="step-kg">
+                <div class="step-icon">🕸️</div>
+                <div class="step-content">
+                    Graph retrieval
+                    <small>NetworkX</small>
+                </div>
+                <span class="step-status">○</span>
+            </div>
+
+            <div class="pipeline-step" id="step-llm">
+                <div class="step-icon">⚡</div>
+                <div class="step-content">
+                    Model response
+                    <small>LLaMA 3.3 via Groq</small>
+                </div>
+                <span class="step-status">○</span>
+            </div>
+
+            <p class="muted-text" id="pipeline-note">
+                Waiting for a guided demo.
+            </p>
+
+        </div>
+
+        <!-- EVALUATION -->
+
+        <div class="section">
+
+            <h3 class="section-title">
+                Project evaluation
+            </h3>
+
+            <div class="metric-row">
+                <div class="metric-label">
+                    <span>Context relevance</span>
+                    <span class="metric-value">0.553</span>
+                </div>
+                <div class="metric-track">
+                    <div class="metric-fill blue"
+                         style="width:55.3%"></div>
+                </div>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-label">
+                    <span>Recall proxy</span>
+                    <span class="metric-value">0.639</span>
+                </div>
+                <div class="metric-track">
+                    <div class="metric-fill green"
+                         style="width:63.9%"></div>
+                </div>
+            </div>
+
+            <p class="muted-text">
+                Reported mean cosine-similarity scores
+                across seven evaluation queries.
+                Not live metrics or accuracy percentages.
+            </p>
+
+        </div>
+
+        <!-- KNOWLEDGE GRAPH -->
+
+        <div class="section">
+            <h3 class="section-title">
+                Knowledge Graph
+            </h3>
+
+            <div id="knowledge-graph">
+                <p class="muted-text">
+                    Run a guided demo to inspect
+                    example graph relationships.
+                </p>
+            </div>
+        </div>
+
+        <!-- ARCHITECTURE -->
+
+        <div class="section">
+
+            <h3 class="section-title">
+                Real implementation
+            </h3>
+
+            <div class="arch-row">
+                <span>Corpus</span>
+                <strong>15 articles</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Chunks</span>
+                <strong>163</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Chunk size</span>
+                <strong>500 words</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Overlap</span>
+                <strong>100 words</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Embeddings</span>
+                <strong>MiniLM · 384D</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Vector index</span>
+                <strong>FAISS IndexFlatL2</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Retrieval</span>
+                <strong>Top-K = 5</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Triples</span>
+                <strong>762</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Graph</span>
+                <strong>spaCy + NetworkX</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Memory</span>
+                <strong>Supabase PostgreSQL</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Orchestration</span>
+                <strong>LangGraph</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>LLM</span>
+                <strong>LLaMA 3.3 70B</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Inference</span>
+                <strong>Groq API</strong>
+            </div>
+
+            <div class="arch-row">
+                <span>Backend</span>
+                <strong>FastAPI</strong>
+            </div>
+
+            <a href="https://github.com/utkarshgoeslike/memory-augmented-Chatbot"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="font-size:12px">
+                View complete source code ↗
+            </a>
+
+        </div>
+
+    </aside>
+
+</div>
+
+<script>
+
+/* =========================================
+   DEMO DATA
+   All examples are predefined.
+   No backend or API requests are performed.
+========================================= */
+
+const DEMOS = {
+
+    rag: {
+        query: "What is Retrieval-Augmented Generation?",
+
+        answer:
+`Retrieval-Augmented Generation (RAG) combines information retrieval with language-model generation.
+
+Instead of relying only on a language model's pretrained knowledge, the system retrieves relevant information from an external knowledge base.
+
+In the full implementation, the user's query is converted into a 384-dimensional embedding using all-MiniLM-L6-v2.
+
+FAISS IndexFlatL2 then retrieves the top five closest document chunks based on L2 distance.
+
+The retrieved passages are supplied to the LLM as additional context before response generation.`,
+
+        sources: [
+            {
+                title: "Retrieval-Augmented Generation",
+                text: "RAG combines information retrieval and generative language models."
+            },
+            {
+                title: "Large Language Models",
+                text: "Language models generate responses using learned representations and supplied context."
+            },
+            {
+                title: "Semantic Search",
+                text: "Vector representations can identify conceptually similar text."
+            },
+            {
+                title: "Machine Learning",
+                text: "Machine learning allows systems to identify patterns from data."
+            },
+            {
+                title: "Natural Language Processing",
+                text: "NLP enables computational processing of human language."
+            }
+        ],
+
+        triples: [
+            ["RAG", "combines", "Retrieval and Generation"],
+            ["RAG", "uses", "Language Model"]
+        ]
+    },
+
+    graph: {
+        query: "How do Transformers use attention?",
+
+        answer:
+`Transformers use attention mechanisms to model relationships between different parts of an input sequence.
+
+Self-attention helps the model create contextual representations by determining how strongly other tokens should influence each token.
+
+In this project, spaCy performs dependency parsing to extract subject-relation-object triples from source text.
+
+NetworkX stores these relationships inside a directed knowledge graph.
+
+The graph provides structured relational context alongside the textual information retrieved through FAISS.`,
+
+        sources: [
+            {
+                title: "Transformer Architecture",
+                text: "Transformers process sequences using attention-based neural architectures."
+            },
+            {
+                title: "Attention Mechanism",
+                text: "Attention assigns different weights to information in an input."
+            },
+            {
+                title: "Self-Attention",
+                text: "Self-attention models relationships between positions in a sequence."
+            },
+            {
+                title: "Neural Networks",
+                text: "Neural networks learn useful representations from input data."
+            },
+            {
+                title: "Deep Learning",
+                text: "Deep learning uses multiple computational layers to learn representations."
+            }
+        ],
+
+        triples: [
+            ["Transformer", "uses", "Attention"],
+            ["Self-Attention", "models", "Token Relationships"],
+            ["Attention", "creates", "Contextual Representations"],
+            ["Transformer", "processes", "Sequences"]
+        ]
+    },
+
+    memory: {
+        query: "Remember that I am preparing for an AI Engineer interview.",
+
+        memoryFact: "Preparing for an AI Engineer interview",
+
+        answer:
+`This example demonstrates persistent conversational memory.
+
+A useful sample fact has been identified:
+
+Preparing for an AI Engineer interview.
+
+In the complete application, an additional LLM call extracts useful personal facts and preferences after a conversation. These can be persisted in Supabase PostgreSQL and retrieved during subsequent interactions.
+
+For this public demonstration, the predefined fact is only stored locally in your browser.
+
+Check the User Memory panel and then try the Full Hybrid RAG demo to see how the saved demonstration context can be reused.`,
+
+        sources: [],
+        triples: []
+    },
+
+    hybrid: {
+        query: "Explain Generative Adversarial Networks (GANs).",
+
+        answer:
+`A Generative Adversarial Network consists of two competing neural networks: a Generator and a Discriminator.
+
+The Generator attempts to produce realistic samples.
+
+The Discriminator attempts to distinguish generated samples from real data.
+
+Through adversarial training, the Generator learns to produce increasingly realistic samples while the Discriminator improves its classification ability.
+
+In the complete Hybrid RAG application, semantic context from FAISS, structured knowledge-graph relationships, recent conversation history and persistent user memory are combined before calling LLaMA 3.3 70B through Groq.`,
+
+        interviewNote:
+`\n\nInterview-focused context:
+
+A GAN is trained using an adversarial objective, where the Generator and Discriminator compete. One important interview topic is mode collapse, where the Generator produces limited varieties of samples.`,
+
+        sources: [
+            {
+                title: "Generative Adversarial Networks",
+                text: "GANs train a Generator and Discriminator through an adversarial process."
+            },
+            {
+                title: "Generative Models",
+                text: "Generative models learn data distributions and produce new samples."
+            },
+            {
+                title: "Artificial Neural Networks",
+                text: "Neural networks learn transformations of numerical input."
+            },
+            {
+                title: "Deep Learning",
+                text: "Deep learning uses hierarchical neural representations."
+            },
+            {
+                title: "Machine Learning",
+                text: "Learning algorithms improve their performance using training data."
+            }
+        ],
+
+        triples: [
+            ["GAN", "contains", "Generator"],
+            ["GAN", "contains", "Discriminator"],
+            ["Generator", "produces", "Samples"],
+            ["Discriminator", "classifies", "Samples"]
+        ]
+    }
+};
+
+
+/* =========================================
+   APPLICATION STATE
+========================================= */
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("send-btn");
+
+const STEPS = ["memory", "rag", "kg", "llm"];
+const MEMORY_KEY = "hybrid_rag_demo_memory_v1";
+
+let busy = false;
+let runId = 0;
+let memories = [];
+
+
+/* =========================================
+   UTILITIES
+========================================= */
+
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function makeElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+function scrollChat() {
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function setTip(text) {
+    document.getElementById("guide-tip").textContent = text;
+}
+
+function switchView(view) {
+    document.getElementById("app").dataset.view = view;
+}
+
+function autoResize(element) {
+
+    element.style.height = "auto";
+
+    element.style.height =
+        Math.min(element.scrollHeight, 120) + "px";
+}
+
+function handleEnter(event) {
+
+    if (event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.isComposing) {
+
+        event.preventDefault();
+        sendQuery();
+    }
+}
+
+
+/* =========================================
+   HOME SCREEN
+========================================= */
+
+function showHome() {
+
+    chat.innerHTML = `
+        <div id="empty-state">
+
+            <div class="hero-icon">🧠</div>
+
+            <h2>Memory-Augmented AI Assistant</h2>
+
+            <p>
+                Explore how semantic retrieval,
+                knowledge graphs and persistent memory
+                work together within a Hybrid RAG architecture.
+            </p>
+
+            <div class="demo-notice">
+                This is a public portfolio demonstration.
+                Guided examples contain representative sample
+                outputs. Live LLM inference and database
+                connections are intentionally disabled.
+            </div>
+
+            <div class="tip-bubble">
+                <strong>① Start here</strong>
+                — Select a capability to explore.
+            </div>
+
+            <div class="demo-grid">
+
+                <button class="demo-card"
+                        onclick="runDemo('rag')">
+
+                    <span class="card-icon">🔎</span>
+
+                    <strong>Semantic Retrieval</strong>
+
+                    <small>
+                        Explore how MiniLM embeddings and
+                        FAISS retrieve relevant context.
+                    </small>
+
+                    <div class="example">
+                        What is RAG? →
+                    </div>
+                </button>
+
+                <button class="demo-card"
+                        onclick="runDemo('graph')">
+
+                    <span class="card-icon">🕸️</span>
+
+                    <strong>Knowledge Graph</strong>
+
+                    <small>
+                        Explore structured relationships
+                        between AI and ML concepts.
+                    </small>
+
+                    <div class="example">
+                        How do Transformers use attention? →
+                    </div>
+                </button>
+
+                <button class="demo-card"
+                        onclick="runDemo('memory')">
+
+                    <span class="card-icon">🧠</span>
+
+                    <strong>Persistent Memory</strong>
+
+                    <small>
+                        Watch a sample user fact appear
+                        in the memory panel.
+                    </small>
+
+                    <div class="example">
+                        Remember my interview preparation →
+                    </div>
+                </button>
+
+                <button class="demo-card featured"
+                        onclick="runDemo('hybrid')">
+
+                    <span class="card-icon">⚡</span>
+
+                    <strong>Full Hybrid RAG</strong>
+
+                    <small>
+                        Explore the complete four-stage
+                        architecture with combined context.
+                    </small>
+
+                    <div class="example">
+                        Explain GANs →
+                    </div>
+                </button>
+
+            </div>
+
+        </div>
+    `;
+}
+
+function removeHome() {
+
+    const home = document.getElementById("empty-state");
+
+    if (home) {
+        home.remove();
+    }
+}
+
+
+/* =========================================
+   MESSAGE RENDERING
+========================================= */
+
+function addUserMessage(text) {
+
+    removeHome();
+
+    const wrap = makeElement("div", "message-wrap user");
+
+    wrap.appendChild(
+        makeElement("div", "message-label", "You")
+    );
+
+    wrap.appendChild(
+        makeElement("div", "message user", text)
+    );
+
+    chat.appendChild(wrap);
+    scrollChat();
+}
+
+function showTyping() {
+
+    const wrap = makeElement("div", "message-wrap bot");
+
+    wrap.id = "typing-wrap";
+
+    wrap.innerHTML = `
+        <div class="message-label">
+            Simulating pipeline...
+        </div>
+        <div class="typing">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    `;
+
+    chat.appendChild(wrap);
+    scrollChat();
+}
+
+function removeTyping() {
+
+    const typing = document.getElementById("typing-wrap");
+
+    if (typing) {
+        typing.remove();
+    }
+}
+
+function addBotMessage(text, sources = [], sample = true) {
+
+    removeTyping();
+
+    const wrap = makeElement("div", "message-wrap bot");
+
+    wrap.appendChild(
+        makeElement(
+            "div",
+            "message-label",
+            "Assistant"
+        )
+    );
+
+    if (sample) {
+
+        wrap.appendChild(
+            makeElement(
+                "div",
+                "sample-badge",
+                "● PREDEFINED SAMPLE OUTPUT"
+            )
+        );
+    }
+
+    wrap.appendChild(
+        makeElement("div", "message bot", text)
+    );
+
+    if (sources.length > 0) {
+
+        const details = makeElement("details", "sources");
+
+        details.appendChild(
+            makeElement(
+                "summary",
+                "",
+                "📎 " + sources.length +
+                " illustrative source passages"
+            )
+        );
+
+        sources.forEach(source => {
+
+            const card = makeElement(
+                "div",
+                "source-card"
+            );
+
+            card.appendChild(
+                makeElement("strong", "", source.title)
+            );
+
+            card.appendChild(
+                makeElement("p", "", source.text)
+            );
+
+            details.appendChild(card);
+        });
+
+        wrap.appendChild(details);
+    }
+
+    const actions = makeElement("div", "message-actions");
+
+    const copyButton = makeElement(
+        "button",
+        "action-btn",
+        "Copy response"
+    );
+
+    copyButton.onclick = async () => {
+
+        try {
+
+            await navigator.clipboard.writeText(text);
+
+            copyButton.textContent = "Copied ✓";
+
+        } catch {
+
+            copyButton.textContent = "Select text to copy";
+        }
+    };
+
+    actions.appendChild(copyButton);
+
+    const homeButton = makeElement(
+        "button",
+        "action-btn",
+        "Try another demo"
+    );
+
+    homeButton.onclick = newChat;
+
+    actions.appendChild(homeButton);
+    wrap.appendChild(actions);
+
+    chat.appendChild(wrap);
+    scrollChat();
+}
+
+
+/* =========================================
+   PIPELINE SIMULATION
+========================================= */
+
+function resetPipeline() {
+
+    STEPS.forEach(step => {
+
+        const el = document.getElementById(
+            "step-" + step
+        );
+
+        el.classList.remove("active", "done");
+
+        el.querySelector(".step-status").textContent = "○";
+    });
+
+    document.getElementById("pipeline-note").textContent =
+        "Waiting for a guided demo.";
+}
+
+function setPipeline(activeIndex) {
+
+    STEPS.forEach((step, index) => {
+
+        const el = document.getElementById(
+            "step-" + step
+        );
+
+        const status = el.querySelector(".step-status");
+
+        el.classList.remove("active", "done");
+
+        if (index < activeIndex) {
+
+            el.classList.add("done");
+            status.textContent = "✓";
+
+        } else if (index === activeIndex) {
+
+            el.classList.add("active");
+            status.textContent = "●";
+
+        } else {
+
+            status.textContent = "○";
+        }
+    });
+}
+
+function finishPipeline() {
+
+    setPipeline(STEPS.length);
+
+    document.getElementById(
+        "pipeline-note"
+    ).textContent =
+        "Demonstration completed. No live model or retrieval calls were made.";
+}
+
+
+/* =========================================
+   KNOWLEDGE GRAPH
+========================================= */
+
+function renderGraph(triples) {
+
+    const container =
+        document.getElementById("knowledge-graph");
+
+    container.replaceChildren();
+
+    if (!triples.length) {
+
+        container.appendChild(
+            makeElement(
+                "p",
+                "muted-text",
+                "No graph relationships in this sample."
+            )
+        );
+
+        return;
+    }
+
+    container.appendChild(
+        makeElement(
+            "p",
+            "muted-text",
+            "Illustrative triples — not live extraction."
+        )
+    );
+
+    triples.forEach(triple => {
+
+        const card = makeElement("div", "graph-triple");
+
+        card.appendChild(
+            makeElement(
+                "div",
+                "graph-subject",
+                triple[0]
+            )
+        );
+
+        card.appendChild(
+            makeElement(
+                "div",
+                "graph-relation",
+                "↓ " + triple[1] + " ↓"
+            )
+        );
+
+        card.appendChild(
+            makeElement(
+                "div",
+                "graph-object",
+                triple[2]
+            )
+        );
+
+        container.appendChild(card);
+    });
+}
+
+
+/* =========================================
+   BROWSER-LOCAL MEMORY
+========================================= */
+
+function loadMemory() {
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem(MEMORY_KEY) || "[]"
+        );
+
+        const allowedFact = DEMOS.memory.memoryFact;
+
+        memories = Array.isArray(saved)
+            ? saved.filter(item => item === allowedFact).slice(0, 1)
+            : [];
+
+    } catch {
+
+        memories = [];
+    }
+
+    renderMemory();
+}
+
+function saveMemory(fact) {
+
+    if (!memories.includes(fact)) {
+
+        memories.push(fact);
+    }
+
+    try {
+
+        localStorage.setItem(
+            MEMORY_KEY,
+            JSON.stringify(memories)
+        );
+
+    } catch {
+
+        // Memory remains available during this visit
+        // even if browser storage is unavailable.
+    }
+
+    renderMemory();
+}
+
+function renderMemory() {
+
+    const container =
+        document.getElementById("memory-list");
+
+    container.replaceChildren();
+
+    if (!memories.length) {
+
+        container.appendChild(
+            makeElement(
+                "p",
+                "muted-text",
+                "No demo memory yet. Try the memory example."
+            )
+        );
+
+        return;
+    }
+
+    memories.forEach(fact => {
+
+        container.appendChild(
+            makeElement(
+                "div",
+                "memory-chip",
+                "🧠 " + fact
+            )
+        );
+    });
+}
+
+function clearMemory() {
+
+    memories = [];
+
+    try {
+
+        localStorage.removeItem(MEMORY_KEY);
+
+    } catch {}
+
+    renderMemory();
+
+    setTip("Demo memory cleared.");
+}
+
+
+/* =========================================
+   RUN GUIDED DEMO
+========================================= */
+
+async function runDemo(type) {
+
+    if (busy || !DEMOS[type]) {
+        return;
+    }
+
+    const demo = DEMOS[type];
+
+    const currentRun = ++runId;
+
+    busy = true;
+    sendBtn.disabled = true;
+
+    switchView("chat");
+
+    resetPipeline();
+    renderGraph([]);
+
+    addUserMessage(demo.query);
+    showTyping();
+
+    try {
+
+        // Stage 1: Memory retrieval
+
+        setTip(
+            "Step 2: Watch the simulated pipeline. " +
+            "The memory node loads available user context."
+        );
+
+        setPipeline(0);
+
+        document.getElementById(
+            "pipeline-note"
+        ).textContent =
+            memories.length + " browser-local demo facts available.";
+
+        await delay(650);
+
+        if (currentRun !== runId) return;
+
+
+        // Stage 2: RAG retrieval
+
+        setPipeline(1);
+
+        setTip(
+            "Step 3: MiniLM represents the query as a " +
+            "384-dimensional vector. FAISS retrieves relevant chunks."
+        );
+
+        document.getElementById(
+            "pipeline-note"
+        ).textContent =
+            demo.sources.length
+            ? "Displaying " + demo.sources.length + " sample passages."
+            : "No text passages included in this example.";
+
+        await delay(850);
+
+        if (currentRun !== runId) return;
+
+
+        // Stage 3: Knowledge graph
+
+        setPipeline(2);
+
+        setTip(
+            "Step 4: Check the Knowledge Graph " +
+            "panel for subject-relation-object triples."
+        );
+
+        renderGraph(demo.triples);
+
+        document.getElementById(
+            "pipeline-note"
+        ).textContent =
+            demo.triples.length + " illustrative relationships.";
+
+        await delay(850);
+
+        if (currentRun !== runId) return;
+
+
+        // Stage 4: Response generation
+
+        setPipeline(3);
+
+        setTip(
+            "Step 5: The full application assembles context " +
+            "and calls LLaMA through Groq. Here, a predefined " +
+            "sample response is displayed."
+        );
+
+        document.getElementById(
+            "pipeline-note"
+        ).textContent =
+            "Loading predefined sample response.";
+
+        await delay(700);
+
+        if (currentRun !== runId) return;
+
+        let answer = demo.answer;
+
+        if (
+            type === "hybrid" &&
+            memories.includes(DEMOS.memory.memoryFact)
+        ) {
+
+            answer += demo.interviewNote;
+        }
+
+        addBotMessage(answer, demo.sources, true);
+
+
+        // Post-response memory extraction simulation
+
+        if (demo.memoryFact) {
+
+            saveMemory(demo.memoryFact);
+
+            setTip(
+                "✓ Sample memory saved! Open the User Memory " +
+                "panel, then try Full Hybrid RAG."
+            );
+
+        } else if (demo.sources.length) {
+
+            setTip(
+                "✓ Demo complete! Expand the source passages " +
+                "under the response and inspect the graph panel."
+            );
+
+        } else {
+
+            setTip("✓ Guided demo complete.");
+        }
+
+        finishPipeline();
+
+    } finally {
+
+        if (currentRun === runId) {
+
+            busy = false;
+            sendBtn.disabled = false;
+        }
+    }
+}
+
+
+/* =========================================
+   CUSTOM USER QUERIES
+========================================= */
+
+function sendQuery() {
+
+    const query = input.value.trim();
+
+    if (!query || busy) {
+        return;
+    }
+
+    input.value = "";
+    input.style.height = "auto";
+
+    addUserMessage(query);
+
+    resetPipeline();
+
+    renderGraph([]);
+
+    addBotMessage(
+`Public Demo Mode
+
+Your query was accepted successfully.
+
+In the complete application, this request would pass through:
+
+1. Persistent memory retrieval.
+2. MiniLM query embedding.
+3. FAISS semantic retrieval.
+4. NetworkX knowledge graph retrieval.
+5. LangGraph context assembly.
+6. LLaMA 3.3 70B generation through Groq.
+
+Live inference is disabled in this public deployment.
+
+No model request has been made, and your query has not been sent to an external service.
+
+Select a guided example to explore a representative execution of the full architecture.`,
+        [],
+        false
+    );
+
+    document.getElementById(
+        "pipeline-note"
+    ).textContent =
+        "Custom query accepted. Live pipeline not executed.";
+
+    setTip(
+        "Custom query received. Try a guided example " +
+        "to inspect the simulated pipeline."
+    );
+}
+
+
+/* =========================================
+   NEW CHAT
+========================================= */
+
+function newChat() {
+
+    // Invalidate any simulation currently running.
+    runId++;
+
+    busy = false;
+    sendBtn.disabled = false;
+
+    input.value = "";
+    input.style.height = "auto";
+
+    resetPipeline();
+    renderGraph([]);
+
+    setTip(
+        "Step 1: Select one of the four guided examples below."
+    );
+
+    switchView("chat");
+
+    showHome();
+}
+
+
+/* =========================================
+   THEME
+========================================= */
+
+function toggleTheme() {
+
+    const current =
+        document.documentElement.getAttribute("data-theme");
+
+    const next = current === "light" ? "dark" : "light";
+
+    applyTheme(next);
+
+    try {
+
+        localStorage.setItem("hybrid_rag_demo_theme", next);
+
+    } catch {}
+}
+
+function applyTheme(theme) {
+
+    document.documentElement.setAttribute(
+        "data-theme",
+        theme === "light" ? "light" : "dark"
+    );
+
+    document.getElementById(
+        "theme-btn"
+    ).textContent = theme === "light" ? "☀️" : "🌙";
+}
+
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+function init() {
+
+    try {
+
+        applyTheme(
+            localStorage.getItem(
+                "hybrid_rag_demo_theme"
+            ) || "dark"
+        );
+
+    } catch {
+
+        applyTheme("dark");
+    }
+
+    loadMemory();
+    showHome();
+    resetPipeline();
+}
+
+init();
+
+</script>
+
+</body>
+</html>
